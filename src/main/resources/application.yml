@@ -1,0 +1,59 @@
+server:
+  port: 34042
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          multitannt-realm-1:
+            client-id: multitenant-client
+            client-secret: 79eseSO0tkkcIuUulMgt8p0p9PSuG8yf
+            scope: openid,profile,email
+            provider: multitannt-realm-1
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            authorization-grant-type: authorization_code
+
+          multitannt-realm-2:
+            client-id: multitenant-client
+            client-secret: rgruPVs168xhqgSDZoUqkRjUr6mxUUcS
+            scope: openid,profile,email
+            provider: multitannt-realm-2
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            authorization-grant-type: authorization_code
+
+        default-client-registration-id: multitannt-realm-1
+
+        provider:
+          multitannt-realm-1:
+            issuer-uri: http://0.0.0.0:8080/realms/multitannt-realm-1
+          multitannt-realm-2:
+            issuer-uri: http://0.0.0.0:8080/realms/multitannt-realm-2
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: http://localhost:34041
+          predicates:
+            - Path=/api/users/**
+#          filters:
+#            - TokenRelayMvc=
+
+logging:
+  level:
+    org.springframework.cloud.gateway.filter.factory.TokenRelayGatewayFilterFactory: DEBUG
+    org.springframework.security: DEBUG
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+  security:
+    enabled: false
